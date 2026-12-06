@@ -177,6 +177,10 @@ fun PluginRuntimeResult.toStreamItem(
 fun List<StreamItem>.sortedForGroupedDisplay(): List<StreamItem> =
     sortedWith(
         compareBy<StreamItem> { item ->
+            // Explicit Hindi audio always outranks video resolution.
+            // Unknown language metadata is not assumed to be Hindi.
+            if (item.audioLanguages.any { it.equals("HIN", ignoreCase = true) }) 0 else 1
+        }.thenBy { item ->
             val q = item.quality?.lowercase() ?: ""
             when {
                 q.contains("4k") || q.contains("2160") -> 0
