@@ -27,6 +27,23 @@ class StreamParserAndSortingTest {
         assertEquals("Direct Stream", sorted[4].quality)
     }
 
+
+    @Test
+    fun testHindiAudioStreamsArePrioritizedBeforeHigherResolutionNonHindiStreams() {
+        val streams = listOf(
+            StreamItem(quality = "4K 2160p", audioLanguages = listOf("ENG"), addonName = "English4K", addonId = "en4k"),
+            StreamItem(quality = "1080p FHD", audioLanguages = listOf("HIN", "ENG"), addonName = "Hindi1080", addonId = "hi1080"),
+            StreamItem(quality = "720p HD", audioLanguages = listOf("HIN"), addonName = "Hindi720", addonId = "hi720"),
+            StreamItem(quality = "1080p FHD", audioLanguages = emptyList(), addonName = "Unknown1080", addonId = "unknown")
+        )
+
+        val sorted = streams.sortedForGroupedDisplay()
+        assertEquals("Hindi1080", sorted[0].addonName)
+        assertEquals("Hindi720", sorted[1].addonName)
+        assertEquals("English4K", sorted[2].addonName)
+        assertEquals("Unknown1080", sorted[3].addonName)
+    }
+
     @Test
     fun testStreamParserExtractsResponseHeaders() {
         val payload = """
