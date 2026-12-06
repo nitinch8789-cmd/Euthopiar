@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:E50914,50:8A0710,100:141414&height=230&section=header&text=EUTHOPIAR&fontSize=76&fontColor=ffffff&fontAlignY=38&desc=Movies%20%C2%B7%20Series%20%C2%B7%20Anime%20%E2%80%94%20one%20beautiful%20app&descAlignY=60&descSize=20&animation=fadeIn" width="100%" alt="Euthopiar banner"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:E50914,50:8A0710,100:141414&height=230&section=header&text=EMOVIES&fontSize=76&fontColor=ffffff&fontAlignY=38&desc=Movies%20%C2%B7%20Series%20%C2%B7%20Anime%20%E2%80%94%20one%20beautiful%20app&descAlignY=60&descSize=20&animation=fadeIn" width="100%" alt="Emovies banner"/>
 
-<img src="screenshots/logo.jpg" width="150" alt="Euthopiar logo" style="border-radius:32px"/>
+<img src="screenshots/logo.jpg" width="150" alt="Emovies logo" style="border-radius:32px"/>
 
 <a href="https://github.com/TheARCreactorGUY/Euthopiar/releases/latest">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2800&pause=900&color=E50914&center=true&vCenter=true&width=640&lines=Stream+smarter.+Binge+harder.;Netflix-style+UI.+Zero+clutter.;Movies.+Series.+Anime.+One+app.;Plugin+powered+via+Nuvio." alt="Typing animation"/>
@@ -46,9 +46,9 @@
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=0:E50914,100:141414&height=3&section=header" width="100%" alt="divider"/>
 
-## 🎬 What is Euthopiar?
+## 🎬 What is Emovies?
 
-> **Euthopiar** is a modern, Netflix-style Android app for discovering and watching **movies, TV series and anime**.
+> **Emovies** is a modern, Netflix-style Android app for discovering and watching **movies, TV series and anime**.
 > Dark cinematic design. Huge posters. Buttery navigation. Find something to watch in **seconds**, not minutes.
 
 <table>
