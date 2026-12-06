@@ -124,7 +124,7 @@ object StreamsRepository {
 
                     val stillLoading = updatedGroups.any { it.isLoading }
                     val allAvailable = updatedGroups.flatMap { it.streams }
-                    val bestAutoPlay = current.autoPlayStream ?: allAvailable.firstOrNull { it.playableDirectUrl != null }
+                    val bestAutoPlay = allAvailable.filter { it.playableDirectUrl != null }.sortedForGroupedDisplay().firstOrNull()
 
                     current.copy(
                         groups = updatedGroups,
