@@ -376,9 +376,10 @@ fun TopHeaderBar(
                 text = "फिल्मी दुनिया",
                 style = AppTypography.titleMedium.copy(
                     fontFamily = AppFontFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 15.sp,
-                    letterSpacing = 0.2.em
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    letterSpacing = 0.035.em,
+                    lineHeight = 24.sp
                 ),
                 color = Color.White,
                 maxLines = 1,
