@@ -57,7 +57,8 @@ private val CATEGORY_FILTERS = listOf(
     "Movies",
     "TV Series",
     "Anime",
-    "Asian Dramas"
+    "Asian Dramas",
+    "18+ Adult"
 )
 
 /**
@@ -87,6 +88,7 @@ fun RepoPluginsScreen(
     var loadError by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf("All") }
     var selectedPluginForSheet by remember { mutableStateOf<PluginManifest?>(null) }
+    var adultInstallConfirmation by remember { mutableStateOf<PluginManifest?>(null) }
     var pluginToUninstall by remember { mutableStateOf<PluginManifest?>(null) }
     var alreadyInstalledAlert by remember { mutableStateOf<Pair<String, String>?>(null) }
     var isInstallingAll by remember { mutableStateOf(false) }
@@ -125,10 +127,15 @@ fun RepoPluginsScreen(
         loadRepo()
     }
 
-    val plugins = repoIndex?.plugins ?: emptyList()
+    val allRepoPlugins = repoIndex?.plugins ?: emptyList()
+    val plugins = remember(allRepoPlugins, selectedCategory) {
+        if (selectedCategory == "18+ Adult") allRepoPlugins.filter { it.isAdultPlugin }
+        else allRepoPlugins.filterNot { it.isAdultPlugin }
+    }
     val filteredPlugins = remember(plugins, selectedCategory) {
         when (selectedCategory) {
             "All" -> plugins
+            "18+ Adult" -> plugins
             "Movies" -> plugins.filter { p ->
                 p.supportedTypes.any { it.contains("movie", ignoreCase = true) }
             }
@@ -268,7 +275,7 @@ fun RepoPluginsScreen(
                             }
                         }
                     }
-                } else if (uninstalledCount > 0) {
+                } else if (uninstalledCount > 0 && allRepoPlugins.none { it.isAdultPlugin }) {
                     Box(
                         modifier = Modifier
                             .defaultMinSize(minHeight = Dimens.minTouchTarget)
@@ -548,7 +555,9 @@ fun RepoPluginsScreen(
                                     }
                                 },
                                 onInstallClick = {
-                                    if (isInstalled) {
+                                    if (plugin.isAdultPlugin) {
+                                        adultInstallConfirmation = plugin
+                                    } else if (isInstalled) {
                                         alreadyInstalledAlert = "Scraper Already Installed" to "\"${plugin.name}\" (v${plugin.versionName.ifBlank { plugin.version.toString() }}) is already installed on your device."
                                     } else {
                                         try { haptic.performHapticFeedback(HapticFeedbackType.LongPress) } catch (_: Exception) {}
@@ -579,6 +588,27 @@ fun RepoPluginsScreen(
         )
     }
 
+    adultInstallConfirmation?.let { plugin ->
+        AlertDialog(
+            onDismissRequest = { adultInstallConfirmation = null },
+            title = { Text("18+ provider") },
+            text = { Text("This provider is marked for adults only. Continue only if you are 18 or older and the provider is lawful in your region. Emovies does not verify the provider's content or licensing.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    adultInstallConfirmation = null
+                    if (!isPluginInstalled(plugin)) {
+                        viewModel.installPlugin(plugin) { success ->
+                            toastMessage = if (success) "Installed " + plugin.name else "Failed to install " + plugin.name
+                        }
+                    }
+                }) { Text("I am 18+ — Continue") }
+            },
+            dismissButton = {
+                TextButton(onClick = { adultInstallConfirmation = null }) { Text("Cancel") }
+            }
+        )
+    }
+
     // Provider Details Modal Bottom Sheet
     selectedPluginForSheet?.let { plugin ->
         val isInstalled = isPluginInstalled(plugin)
@@ -596,9 +626,14 @@ fun RepoPluginsScreen(
             health = health,
             onTest = { viewModel.testPlugin(plugin) },
             onInstall = {
-                try { haptic.performHapticFeedback(HapticFeedbackType.LongPress) } catch (_: Exception) {}
-                viewModel.installPlugin(plugin) { success ->
-                    toastMessage = if (success) "Installed ${plugin.name}" else "Failed to install"
+                if (plugin.isAdultPlugin) {
+                    adultInstallConfirmation = plugin
+                    selectedPluginForSheet = null
+                } else {
+                    try { haptic.performHapticFeedback(HapticFeedbackType.LongPress) } catch (_: Exception) {}
+                    viewModel.installPlugin(plugin) { success ->
+                        toastMessage = if (success) "Installed ${plugin.name}" else "Failed to install"
+                    }
                 }
             },
             onUninstall = {
