@@ -1,5 +1,7 @@
 package com.euthopiar.ui.settings.pages
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
@@ -470,6 +472,39 @@ fun RepoPluginsScreen(
                             )
                             .padding(vertical = Dimens.spacing8)
                     )
+                }
+            }
+
+            // TabooVision official web access
+            if (selectedCategory == "18+ Adult" && adultAccessGranted) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 8.dp)
+                        .clip(RoundedCornerShape(PluginsGlassTokens.RadiusIcon))
+                        .background(PluginsGlassTokens.GlassFill)
+                        .border(Dimens.HairlineWidth, PluginsGlassTokens.HairlineBorder, RoundedCornerShape(PluginsGlassTokens.RadiusIcon))
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("TabooVision", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        Text(
+                            "Official website • Android playback support not confirmed",
+                            color = PluginsGlassTokens.TextSecondary,
+                            fontSize = 11.sp
+                        )
+                    }
+                    TextButton(onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://taboo.vision/")))
+                        }.onFailure {
+                            toastMessage = "Could not open TabooVision"
+                        }
+                    }) {
+                        Text("Open website", color = Color.White)
+                    }
                 }
             }
 
