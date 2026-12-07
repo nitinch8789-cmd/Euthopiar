@@ -105,7 +105,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Settings "Support Euthopiar" Bottom Sheet.
+ * Settings support bottom sheet.
  *
  * Implements fluid SeasonSheet-style drag-to-dismiss gesture physics:
  * - Direct drag on drag handle and header
@@ -387,7 +387,7 @@ fun SupportEuthopiarSheet(
                 ) {
                     // Title
                     Text(
-                        text = "Support Euthopiar",
+                        text = "फिल्मी दुनिया को सपोर्ट करें",
                         style = EuthopiarGlassTokens.HeaderTitle
                     )
 
