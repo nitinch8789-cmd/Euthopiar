@@ -37,6 +37,9 @@ import com.euthopiar.core.js.computeCanonicalRepoId
 import com.euthopiar.core.model.PluginManifest
 import com.euthopiar.core.model.PluginRepositoryIndex
 import com.euthopiar.ui.settings.PluginManagerViewModel
+import com.euthopiar.data.profile.ProfileManager
+import com.euthopiar.ui.profile.DetroitPinDialog
+import com.euthopiar.ui.profile.DetroitProfileUnlockDialog
 import com.euthopiar.ui.settings.plugins.*
 import com.euthopiar.ui.theme.AppFontFamily
 import com.euthopiar.ui.theme.AppTypography
@@ -89,6 +92,12 @@ fun RepoPluginsScreen(
     var selectedCategory by remember { mutableStateOf("All") }
     var selectedPluginForSheet by remember { mutableStateOf<PluginManifest?>(null) }
     var adultInstallConfirmation by remember { mutableStateOf<PluginManifest?>(null) }
+    var adultPinSetupVisible by remember { mutableStateOf(false) }
+    var adultPinUnlockVisible by remember { mutableStateOf(false) }
+    var adultAccessGranted by remember { mutableStateOf(false) }
+    var pendingAdultPlugin by remember { mutableStateOf<PluginManifest?>(null) }
+    val profileManager = remember { ProfileManager.getInstance(context) }
+    val activeProfile by profileManager.activeProfile.collectAsState()
     var pluginToUninstall by remember { mutableStateOf<PluginManifest?>(null) }
     var alreadyInstalledAlert by remember { mutableStateOf<Pair<String, String>?>(null) }
     var isInstallingAll by remember { mutableStateOf(false) }
@@ -96,6 +105,16 @@ fun RepoPluginsScreen(
 
     val repoHazeState = rememberHazeState()
     val scope = rememberCoroutineScope()
+
+    fun requestAdultAccess() {
+        if (activeProfile.isKidsProfile) {
+            alreadyInstalledAlert = "18+ access blocked" to "Kids profiles cannot open adult providers. Switch to an adult profile to continue."
+        } else if (activeProfile.isPinLocked) {
+            adultPinUnlockVisible = true
+        } else {
+            adultPinSetupVisible = true
+        }
+    }
 
     // Fetch repository manifest
     fun loadRepo() {
@@ -380,7 +399,11 @@ fun RepoPluginsScreen(
                                 .defaultMinSize(minHeight = 48.dp)
                                 .pluginsPressable(scaleDown = 0.98f) {
                                     try { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } catch (_: Exception) {}
-                                    selectedCategory = cat
+                                    if (cat == "18+ Adult" && !adultAccessGranted) {
+                                        requestAdultAccess()
+                                    } else {
+                                        selectedCategory = cat
+                                    }
                                 },
                             contentAlignment = Alignment.Center
                         ) {
@@ -555,8 +578,12 @@ fun RepoPluginsScreen(
                                     }
                                 },
                                 onInstallClick = {
-                                    if (plugin.isAdultPlugin) {
-                                        adultInstallConfirmation = plugin
+                                    if (plugin.isAdultPlugin && !activeProfile.isKidsProfile) {
+                                        if (adultAccessGranted) adultInstallConfirmation = plugin
+                                        else {
+                                            pendingAdultPlugin = plugin
+                                            requestAdultAccess()
+                                        }
                                     } else if (isInstalled) {
                                         alreadyInstalledAlert = "Scraper Already Installed" to "\"${plugin.name}\" (v${plugin.versionName.ifBlank { plugin.version.toString() }}) is already installed on your device."
                                     } else {
@@ -585,6 +612,40 @@ fun RepoPluginsScreen(
                 .navigationBarsPadding()
                 .adaptiveHorizontalSafePadding(includeRailClearance = false)
                 .padding(bottom = 16.dp)
+        )
+    }
+
+    if (adultPinSetupVisible) {
+        DetroitPinDialog(
+            onDismissRequest = { adultPinSetupVisible = false },
+            onPinConfirmed = { pin ->
+                adultPinSetupVisible = false
+                val saved = profileManager.updateProfile(activeProfile.copy(pin = pin))
+                if (saved) {
+                    adultAccessGranted = true
+                    selectedCategory = "18+ Adult"
+                    pendingAdultPlugin?.let { adultInstallConfirmation = it }
+                    pendingAdultPlugin = null
+                } else {
+                    alreadyInstalledAlert = "PIN not saved" to "Could not save a profile PIN. Please try again from Profile settings."
+                }
+            },
+            hazeState = repoHazeState
+        )
+    }
+
+    if (adultPinUnlockVisible) {
+        DetroitProfileUnlockDialog(
+            profile = activeProfile,
+            onDismissRequest = { adultPinUnlockVisible = false },
+            onUnlocked = {
+                adultPinUnlockVisible = false
+                adultAccessGranted = true
+                selectedCategory = "18+ Adult"
+                pendingAdultPlugin?.let { adultInstallConfirmation = it }
+                pendingAdultPlugin = null
+            },
+            hazeState = repoHazeState
         )
     }
 
@@ -627,8 +688,15 @@ fun RepoPluginsScreen(
             onTest = { viewModel.testPlugin(plugin) },
             onInstall = {
                 if (plugin.isAdultPlugin) {
-                    adultInstallConfirmation = plugin
                     selectedPluginForSheet = null
+                    if (activeProfile.isKidsProfile) {
+                        alreadyInstalledAlert = "18+ access blocked" to "Kids profiles cannot install adult providers."
+                    } else if (adultAccessGranted) {
+                        adultInstallConfirmation = plugin
+                    } else {
+                        pendingAdultPlugin = plugin
+                        requestAdultAccess()
+                    }
                 } else {
                     try { haptic.performHapticFeedback(HapticFeedbackType.LongPress) } catch (_: Exception) {}
                     viewModel.installPlugin(plugin) { success ->
