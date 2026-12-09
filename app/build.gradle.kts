@@ -10,6 +10,16 @@ android {
     namespace = "com.euthopiar"
     compileSdk = 36
 
+    flavorDimensions += "device"
+    productFlavors {
+        create("mobile") {
+            dimension = "device"
+        }
+        create("tv") {
+            dimension = "device"
+        }
+    }
+
     defaultConfig {
         applicationId = "com.euthopiar"
         minSdk = 26
