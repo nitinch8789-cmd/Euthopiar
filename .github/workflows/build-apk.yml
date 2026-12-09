@@ -28,7 +28,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build Debug and Release APKs
-        run: ./gradlew assembleDebug assembleRelease --no-daemon
+        run: ./gradlew assembleDebug assembleRelease assembleTvDebug assembleTvRelease --no-daemon
 
       - name: Upload APK files
         uses: actions/upload-artifact@v4
@@ -39,3 +39,13 @@ jobs:
             app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload Android TV APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Euthopiar-Android-TV-APKs
+          path: |
+            app/build/outputs/apk/tv/debug/*.apk
+            app/build/outputs/apk/tv/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
